@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bacheca Mercati Personale</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 16px; background: #0f172a; color: #e2e8f0; }
+  h1, h2 { color: #f8fafc; margin-top: 24px; }
+  .meta { color: #94a3b8; font-size: 0.9rem; margin-bottom: 16px; }
+  .card { background: #1e293b; border: 1px solid #334155; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 0.9rem; }
+  .table-wrap { overflow-x: auto; border: 1px solid #334155; border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: #1e293b; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #334155; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  th { background: #0f172a; color: #cbd5e1; position: sticky; top: 0; }
+  .left { text-align: left; }
+  tr.stale { background: #451a03; color: #fde68a; }
+  tr.stale td:first-child::after { content: " [DATO VECCHIO]"; font-size: 0.72rem; color: #fbbf24; }
+  .defs { background: #1e293b; border: 1px solid #334155; padding: 16px; border-radius: 8px; margin-top: 24px; font-size: 0.88rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <h1>Bacheca Mercati Personale</h1>
+  <div class="meta">
+    Aggiornamento (IT): <strong>2026-12-18 09:16:41 CET</strong> &nbsp;|&nbsp;
+    UTC: <strong>2026-12-18 08:16:41 UTC</strong> &nbsp;|&nbsp;
+    Base calcolo: chiusura giornaliera disponibile al 2026-12-18
+  </div>
+
+  
+        <div class="card">
+            <strong>Ultima chiusura settimanale salvata (2026-12-18 - 2026-12-18 08:16 UTC):</strong>
+            S&amp;P 500: 7196.60 | Nasdaq 100: 27406.29 | FTSE MIB: 49116.86 | Oro: 3693.00 | BTC: 44733.49
+        </div>
+
+  <h2>Indici</h2>
+  
+        <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th class="left">Strumento</th>
+                    <th>Prezzo</th>
+                    <th>Chius. Prec.</th>
+                    <th>Data Prec.</th>
+                    <th>1g (%)</th>
+                    <th>5g (%)</th>
+                    <th>20g (%)</th>
+                    <th>Dist. SMA50 (%)</th>
+                    <th>Dist. SMA200 (%)</th>
+                    <th>Drawdown 1A (%)</th>
+                    
+                    <th>Ultimo Dato</th>
+                    <th class="left">Fonte</th>
+                </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td class="left">S&P 500</td>
+                <td>7196.60</td>
+                <td>6974.08</td>
+                <td>2026-12-16</td>
+                <td>3.19</td>
+                <td>2.13</td>
+                <td>-1.73</td>
+                <td>-3.38</td>
+                <td>-2.45</td>
+                <td>-7.96</td>
+                
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Nasdaq 100</td>
+                <td>27406.29</td>
+                <td>26252.68</td>
+                <td>2026-12-16</td>
+                <td>4.39</td>
+                <td>5.49</td>
+                <td>1.07</td>
+                <td>-1.87</td>
+                <td>-2.90</td>
+                <td>-12.23</td>
+                
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Dow Jones</td>
+                <td>48973.79</td>
+                <td>47916.42</td>
+                <td>2026-12-16</td>
+                <td>2.21</td>
+                <td>-0.36</td>
+                <td>-2.44</td>
+                <td>-4.20</td>
+                <td>-3.63</td>
+                <td>-9.89</td>
+                
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Russell 2000</td>
+                <td>2667.86</td>
+                <td>2606.77</td>
+                <td>2026-12-16</td>
+                <td>2.34</td>
+                <td>0.56</td>
+                <td>-1.71</td>
+                <td>-2.93</td>
+                <td>-5.32</td>
+                <td>-13.05</td>
+                
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">SOXX (Semiconduttori)</td>
+                <td>148.78</td>
+                <td>136.84</td>
+                <td>2026-12-16</td>
+                <td>8.73</td>
+                <td>15.57</td>
+                <td>4.89</td>
+                <td>-0.98</td>
+                <td>-8.49</td>
+                <td>-31.86</td>
+                
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">FTSE MIB</td>
+                <td>49116.86</td>
+                <td>49244.00</td>
+                <td>2026-12-17</td>
+                <td>-0.26</td>
+                <td>-0.24</td>
+                <td>0.85</td>
+                <td>-1.32</td>
+                <td>-2.00</td>
+                <td>-8.56</td>
+                
+                <td>2026-12-18</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">DAX</td>
+                <td>25177.40</td>
+                <td>25175.51</td>
+                <td>2026-12-17</td>
+                <td>0.01</td>
+                <td>-0.55</td>
+                <td>1.51</td>
+                <td>-1.84</td>
+                <td>0.42</td>
+                <td>-5.96</td>
+                
+                <td>2026-12-18</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Euro Stoxx 50</td>
+                <td>6040.27</td>
+                <td>6051.28</td>
+                <td>2026-12-17</td>
+                <td>-0.18</td>
+                <td>-0.58</td>
+                <td>1.65</td>
+                <td>-1.86</td>
+                <td>-1.58</td>
+                <td>-7.80</td>
+                
+                <td>2026-12-18</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">VIX</td>
+                <td>20.38</td>
+                <td>23.77</td>
+                <td>2026-12-16</td>
+                <td>-14.26</td>
+                <td>-22.30</td>
+                <td>-28.34</td>
+                <td>-4.28</td>
+                <td>7.98</td>
+                <td>-43.22</td>
+                
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr></tbody>
+        </table>
+        </div>
+
+  <h2>Tassi e Valute</h2>
+  
+        <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th class="left">Strumento</th>
+                    <th>Prezzo</th>
+                    <th>Chius. Prec.</th>
+                    <th>Data Prec.</th>
+                    <th>1g (%)</th>
+                    <th>5g (%)</th>
+                    <th>20g (%)</th>
+                    <th>Dist. SMA50 (%)</th>
+                    <th>Dist. SMA200 (%)</th>
+                    <th>Drawdown 1A (%)</th>
+                    
+                    <th>Ultimo Dato</th>
+                    <th class="left">Fonte</th>
+                </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td class="left">DXY (Dollar Index)</td>
+                <td>106.07</td>
+                <td>106.05</td>
+                <td>2026-12-17</td>
+                <td>0.02</td>
+                <td>0.53</td>
+                <td>2.09</td>
+                <td>2.61</td>
+                <td>5.33</td>
+                <td>-0.51</td>
+                
+                <td>2026-12-18</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">EUR/USD</td>
+                <td>1.0720</td>
+                <td>1.0672</td>
+                <td>2026-12-17</td>
+                <td>0.46</td>
+                <td>-0.39</td>
+                <td>-2.27</td>
+                <td>-2.83</td>
+                <td>-6.13</td>
+                <td>-10.79</td>
+                
+                <td>2026-12-18</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">USD/JPY</td>
+                <td>161.29</td>
+                <td>162.14</td>
+                <td>2026-12-17</td>
+                <td>-0.52</td>
+                <td>-0.16</td>
+                <td>0.99</td>
+                <td>1.31</td>
+                <td>1.28</td>
+                <td>-1.57</td>
+                
+                <td>2026-12-18</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Treasury 10Y (%)</td>
+                <td>4.97</td>
+                <td>4.89</td>
+                <td>2026-12-16</td>
+                <td>1.55</td>
+                <td>0.85</td>
+                <td>-1.88</td>
+                <td>-0.76</td>
+                <td>6.19</td>
+                <td>-6.40</td>
+                
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Treasury 30Y (%)</td>
+                <td>5.36</td>
+                <td>5.30</td>
+                <td>2026-12-16</td>
+                <td>1.25</td>
+                <td>1.15</td>
+                <td>-0.89</td>
+                <td>-0.09</td>
+                <td>4.00</td>
+                <td>-5.31</td>
+                
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr class="stale">
+                <td class="left">Treasury 2Y (%)</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                
+                <td>n.d.</td>
+                <td class="left">FRED</td>
+            </tr>
+            <tr class="stale">
+                <td class="left">Treasury 10Y (%)</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                
+                <td>n.d.</td>
+                <td class="left">FRED</td>
+            </tr>
+            <tr class="stale">
+                <td class="left">Treasury 30Y (%)</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                
+                <td>n.d.</td>
+                <td class="left">FRED</td>
+            </tr>
+            <tr class="stale">
+                <td class="left">Tasso Reale 10Y TIPS (%)</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                
+                <td>n.d.</td>
+                <td class="left">FRED</td>
+            </tr>
+            <tr class="stale">
+                <td class="left">Bund 10Y (%)</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                
+                <td>n.d.</td>
+                <td class="left">FRED (mensile)</td>
+            </tr>
+            <tr class="stale">
+                <td class="left">BTP 10Y (%)</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                
+                <td>n.d.</td>
+                <td class="left">FRED (mensile)</td>
+            </tr>
+            <tr class="stale">
+                <td class="left">Pendenza 2-10 (punti %)</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                
+                <td>n.d.</td>
+                <td class="left">FRED</td>
+            </tr>
+            <tr class="stale">
+                <td class="left">Spread BTP-Bund 10Y (bps)</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                <td>n.d.</td>
+                
+                <td>n.d.</td>
+                <td class="left">FRED</td>
+            </tr></tbody>
+        </table>
+        </div>
+
+  <h2>Materie Prime e Crypto</h2>
+  
+        <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th class="left">Strumento</th>
+                    <th>Prezzo</th>
+                    <th>Chius. Prec.</th>
+                    <th>Data Prec.</th>
+                    <th>1g (%)</th>
+                    <th>5g (%)</th>
+                    <th>20g (%)</th>
+                    <th>Dist. SMA50 (%)</th>
+                    <th>Dist. SMA200 (%)</th>
+                    <th>Drawdown 1A (%)</th>
+                    
+                    <th>Ultimo Dato</th>
+                    <th class="left">Fonte</th>
+                </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td class="left">Oro (Future)</td>
+                <td>3693.00</td>
+                <td>3734.60</td>
+                <td>2026-12-17</td>
+                <td>-1.11</td>
+                <td>-1.35</td>
+                <td>0.20</td>
+                <td>-5.16</td>
+                <td>-14.35</td>
+                <td>-30.56</td>
+                
+                <td>2026-12-18</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Argento (Future)</td>
+                <td>42.94</td>
+                <td>43.32</td>
+                <td>2026-12-17</td>
+                <td>-0.89</td>
+                <td>-0.82</td>
+                <td>-3.12</td>
+                <td>-12.44</td>
+                <td>-32.69</td>
+                <td>-62.69</td>
+                
+                <td>2026-12-18</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Rame (Future)</td>
+                <td>5.47</td>
+                <td>5.41</td>
+                <td>2026-12-17</td>
+                <td>1.03</td>
+                <td>1.45</td>
+                <td>-2.81</td>
+                <td>-8.93</td>
+                <td>-11.63</td>
+                <td>-19.64</td>
+                
+                <td>2026-12-18</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">WTI Petrolio</td>
+                <td>80.45</td>
+                <td>81.51</td>
+                <td>2026-12-17</td>
+                <td>-1.30</td>
+                <td>4.21</td>
+                <td>-3.32</td>
+                <td>-9.85</td>
+                <td>-10.29</td>
+                <td>-28.77</td>
+                
+                <td>2026-12-18</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Brent Petrolio</td>
+                <td>87.16</td>
+                <td>89.66</td>
+                <td>2026-12-17</td>
+                <td>-2.79</td>
+                <td>2.82</td>
+                <td>-5.24</td>
+                <td>-11.44</td>
+                <td>-9.51</td>
+                <td>-26.35</td>
+                
+                <td>2026-12-18</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Bitcoin (USD)</td>
+                <td>44733.49</td>
+                <td>44772.54</td>
+                <td>2026-12-17</td>
+                <td>-0.09</td>
+                <td>-5.99</td>
+                <td>-24.59</td>
+                <td>-26.43</td>
+                <td>-35.16</td>
+                <td>-48.35</td>
+                
+                <td>2026-12-18</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Rapporto Oro/Argento</td>
+                <td>86.01</td>
+                <td>86.21</td>
+                <td>2026-12-17</td>
+                <td>-0.22</td>
+                <td>-0.53</td>
+                <td>3.43</td>
+                <td>7.46</td>
+                <td>24.80</td>
+                <td>-2.72</td>
+                
+                <td>2026-12-18</td>
+                <td class="left">Yahoo Finance</td>
+            </tr></tbody>
+        </table>
+        </div>
+
+  <h2>Settori (11 ETF SPDR — Forza Relativa su benchmark SPY)</h2>
+  
+        <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th class="left">Strumento</th>
+                    <th>Prezzo</th>
+                    <th>Chius. Prec.</th>
+                    <th>Data Prec.</th>
+                    <th>1g (%)</th>
+                    <th>5g (%)</th>
+                    <th>20g (%)</th>
+                    <th>Dist. SMA50 (%)</th>
+                    <th>Dist. SMA200 (%)</th>
+                    <th>Drawdown 1A (%)</th>
+                    <th>RS vs SPY 5g (%)</th><th>RS vs SPY 20g (%)</th>
+                    <th>Ultimo Dato</th>
+                    <th class="left">Fonte</th>
+                </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td class="left">Tecnologia (XLK)</td>
+                <td>165.48</td>
+                <td>156.54</td>
+                <td>2026-12-16</td>
+                <td>5.71</td>
+                <td>7.32</td>
+                <td>1.02</td>
+                <td>-3.76</td>
+                <td>-4.35</td>
+                <td>-18.08</td>
+                <td>4.98</td><td>2.57</td>
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Finanziari (XLF)</td>
+                <td>54.25</td>
+                <td>53.17</td>
+                <td>2026-12-16</td>
+                <td>2.03</td>
+                <td>-0.77</td>
+                <td>-3.85</td>
+                <td>-3.41</td>
+                <td>-0.14</td>
+                <td>-8.36</td>
+                <td>-2.93</td><td>-2.37</td>
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Salute (XLV)</td>
+                <td>177.80</td>
+                <td>176.34</td>
+                <td>2026-12-16</td>
+                <td>0.83</td>
+                <td>-1.02</td>
+                <td>-1.86</td>
+                <td>-1.88</td>
+                <td>9.04</td>
+                <td>-6.25</td>
+                <td>-3.18</td><td>-0.35</td>
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Consumi Discrez. (XLY)</td>
+                <td>115.36</td>
+                <td>113.33</td>
+                <td>2026-12-16</td>
+                <td>1.79</td>
+                <td>0.87</td>
+                <td>-3.22</td>
+                <td>-1.07</td>
+                <td>-0.05</td>
+                <td>-7.36</td>
+                <td>-1.32</td><td>-1.73</td>
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Consumi Base (XLP)</td>
+                <td>88.02</td>
+                <td>87.72</td>
+                <td>2026-12-16</td>
+                <td>0.34</td>
+                <td>-2.10</td>
+                <td>-3.47</td>
+                <td>-1.63</td>
+                <td>3.27</td>
+                <td>-5.03</td>
+                <td>-4.23</td><td>-1.98</td>
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Energia (XLE)</td>
+                <td>58.69</td>
+                <td>57.19</td>
+                <td>2026-12-16</td>
+                <td>2.62</td>
+                <td>-5.02</td>
+                <td>-4.24</td>
+                <td>-8.19</td>
+                <td>-2.64</td>
+                <td>-16.18</td>
+                <td>-7.08</td><td>-2.77</td>
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Industria (XLI)</td>
+                <td>163.64</td>
+                <td>160.12</td>
+                <td>2026-12-16</td>
+                <td>2.20</td>
+                <td>0.73</td>
+                <td>-0.62</td>
+                <td>-1.71</td>
+                <td>-5.09</td>
+                <td>-12.26</td>
+                <td>-1.46</td><td>0.91</td>
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Materiali (XLB)</td>
+                <td>48.47</td>
+                <td>47.94</td>
+                <td>2026-12-16</td>
+                <td>1.11</td>
+                <td>-2.57</td>
+                <td>-3.94</td>
+                <td>-5.15</td>
+                <td>-5.03</td>
+                <td>-10.07</td>
+                <td>-4.69</td><td>-2.47</td>
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Utility (XLU)</td>
+                <td>42.72</td>
+                <td>41.96</td>
+                <td>2026-12-16</td>
+                <td>1.81</td>
+                <td>-0.37</td>
+                <td>-1.91</td>
+                <td>-0.65</td>
+                <td>-3.11</td>
+                <td>-10.50</td>
+                <td>-2.54</td><td>-0.40</td>
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Immobiliare (XLRE)</td>
+                <td>44.21</td>
+                <td>43.76</td>
+                <td>2026-12-16</td>
+                <td>1.03</td>
+                <td>1.94</td>
+                <td>1.35</td>
+                <td>2.11</td>
+                <td>1.44</td>
+                <td>-3.91</td>
+                <td>-0.28</td><td>2.91</td>
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Comunicazione (XLC)</td>
+                <td>111.12</td>
+                <td>108.80</td>
+                <td>2026-12-16</td>
+                <td>2.13</td>
+                <td>1.45</td>
+                <td>5.25</td>
+                <td>3.49</td>
+                <td>-0.19</td>
+                <td>-7.46</td>
+                <td>-0.75</td><td>6.87</td>
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr></tbody>
+        </table>
+        </div>
+
+  <h2>Rapporti</h2>
+  
+        <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th class="left">Strumento</th>
+                    <th>Prezzo</th>
+                    <th>Chius. Prec.</th>
+                    <th>Data Prec.</th>
+                    <th>1g (%)</th>
+                    <th>5g (%)</th>
+                    <th>20g (%)</th>
+                    <th>Dist. SMA50 (%)</th>
+                    <th>Dist. SMA200 (%)</th>
+                    <th>Drawdown 1A (%)</th>
+                    
+                    <th>Ultimo Dato</th>
+                    <th class="left">Fonte</th>
+                </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td class="left">S&P 500 / Oro</td>
+                <td>1.93</td>
+                <td>1.92</td>
+                <td>2026-12-16</td>
+                <td>0.54</td>
+                <td>2.44</td>
+                <td>-1.54</td>
+                <td>0.86</td>
+                <td>11.89</td>
+                <td>-5.59</td>
+                
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">S&P 500 / Bitcoin</td>
+                <td>0.16</td>
+                <td>0.16</td>
+                <td>2026-12-16</td>
+                <td>1.38</td>
+                <td>6.93</td>
+                <td>38.24</td>
+                <td>40.20</td>
+                <td>51.13</td>
+                <td>-0.09</td>
+                
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">RSP / SPY</td>
+                <td>0.2956</td>
+                <td>0.3002</td>
+                <td>2026-12-16</td>
+                <td>-1.52</td>
+                <td>-2.03</td>
+                <td>0.19</td>
+                <td>1.49</td>
+                <td>3.32</td>
+                <td>-2.12</td>
+                
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">XLY / XLP</td>
+                <td>1.3106</td>
+                <td>1.2920</td>
+                <td>2026-12-16</td>
+                <td>1.44</td>
+                <td>3.04</td>
+                <td>0.25</td>
+                <td>0.54</td>
+                <td>-3.29</td>
+                <td>-16.94</td>
+                
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">SOXX / SPY</td>
+                <td>0.2069</td>
+                <td>0.1966</td>
+                <td>2026-12-16</td>
+                <td>5.25</td>
+                <td>13.05</td>
+                <td>6.50</td>
+                <td>2.54</td>
+                <td>-5.95</td>
+                <td>-29.46</td>
+                
+                <td>2026-12-17</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+            <tr>
+                <td class="left">Oro / Argento</td>
+                <td>86.01</td>
+                <td>86.21</td>
+                <td>2026-12-17</td>
+                <td>-0.22</td>
+                <td>-0.53</td>
+                <td>3.43</td>
+                <td>7.46</td>
+                <td>24.80</td>
+                <td>-2.72</td>
+                
+                <td>2026-12-18</td>
+                <td class="left">Yahoo Finance</td>
+            </tr></tbody>
+        </table>
+        </div>
+
+  <div class="defs">
+    <h2>Definizioni e Metodologia</h2>
+    <ul>
+      <li><strong>Base di calcolo di "ieri" (Chius. Prec.):</strong> penultima chiusura giornaliera valida disponibile nella serie della fonte alla data di esecuzione.</li>
+      <li><strong>Finestra delle variazioni:</strong> 1g, 5g e 20g indicano la variazione percentuale rispetto a 1, 5 e 20 sedute/osservazioni precedenti (non giorni di calendario).</li>
+      <li><strong>Media mobile a 50 e 200 giorni:</strong> media aritmetica semplice (SMA) calcolata sulle ultime 50 e 200 chiusure valide; la distanza indica <code>(Prezzo / SMA - 1) * 100</code>.</li>
+      <li><strong>Drawdown 1A:</strong> distanza percentuale dal massimo delle ultime 252 sedute disponibili (<code>(Prezzo / Max252 - 1) * 100</code>).</li>
+      <li><strong>Forza Relativa (RS vs SPY):</strong> variazione percentuale a 5 e 20 sedute del rapporto <code>Prezzo Settore / Prezzo SPY</code> (benchmark: <code>SPY</code>). Un valore positivo indica sovraperformance rispetto a SPY nella finestra dichiarata.</li>
+      <li><strong>Formattazione numerica:</strong> punto decimale standard e nessun simbolo dentro le celle; dove un dato manca o la fonte non risponde compare <code>n.d.</code>.</li>
+      <li><strong>Evidenziazione dati vecchi:</strong> le righe con data dell'ultimo dato più vecchia di 4 giorni di calendario rispetto alla data odierna sono evidenziate in ambra con etichetta <code>[DATO VECCHIO]</code>. Le serie FRED di BTP/Bund 10Y sono pubblicate con cadenza mensile.</li>
+    </ul>
+  </div>
+</body>
+</html>

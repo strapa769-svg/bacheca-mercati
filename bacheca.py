@@ -176,8 +176,7 @@ def compute_ratio_metrics(s_num, s_den, name, source="Yahoo Finance", decimals=4
     if df.empty:
         return {"name": name, "source": source, "date": "n.d.", "price": "n.d.", "d1": "n.d.", "d5": "n.d.", "d20": "n.d."}
     r = (df["n"] / df["d"]).dropna()
-    m = compute_metrics(r, name, source, decimals=decimals)
-    return m
+    return compute_metrics(r, name, source, decimals=decimals)
 
 def download_yf_close(tickers):
     data = yf.download(tickers, period="2y", interval="1d", auto_adjust=False, progress=False)
@@ -221,8 +220,10 @@ def main():
     indici_rows = [compute_metrics(yf_closes.get(t), name, src, 2) for name, t, src in INDICI]
 
     # 2. TASSI E VALUTE
-    tassi_rows = [compute_metrics(yf_closes.get(t), name, src, 4 if "EUR/USD" in name else 2)
-                  for name, t, src in VALUTE_E_TASSI_YF]
+    tassi_rows = [
+        compute_metrics(yf_closes.get(t), name, src, 4 if "EUR/USD" in name else 2)
+        for name, t, src in VALUTE_E_TASSI_YF
+    ]
 
     fred_map = {}
     for name, sid, src in FRED_SERIES:
@@ -256,7 +257,6 @@ def main():
     for name, ticker in SETTORI:
         s = yf_closes.get(ticker)
         m = compute_metrics(s, f"{name} ({ticker})", "Yahoo Finance", 2)
-        # Forza relativa: ratio Settore/SPY variazione % a 5 e 20 giorni
         rs = compute_ratio_metrics(s, spy_s, f"{ticker}/SPY", "Yahoo Finance", 4)
         m["rs5"] = rs["d5"]
         m["rs20"] = rs["d20"]
@@ -265,8 +265,10 @@ def main():
     # 5. RAPPORTI
     rapporti_rows = []
     for name, num, den in RAPPORTI_DEF:
-        decimals = 4 if "SPY" in name or "XLP" in name or "XLU" in name or "SOXX" in name else 2
-        rapporti_rows.append(compute_ratio_metrics(yf_closes.get(num), yf_closes.get(den), name, "Yahoo Finance", dec))
+        decimals = 4 if any(k in name for k in ("SPY", "XLP", "XLU", "SOXX")) else 2
+        rapporti_rows.append(
+            compute_ratio_metrics(yf_closes.get(num), yf_closes.get(den), name, "Yahoo Finance", decimals)
+        )
 
     # 6. SALVATAGGIO CHIUSURA SETTIMANALE (ogni venerdì)
     weekly_data = {}
@@ -340,7 +342,6 @@ def main():
         </table>
         </div>"""
 
-    weekly_html = ""
     if last_weekly:
         weekly_html = f"""
         <div class="card">

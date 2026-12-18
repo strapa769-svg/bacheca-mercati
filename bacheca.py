@@ -103,27 +103,42 @@ def is_stale(date_str, today_date, max_days=STALE_DAYS_THRESHOLD):
         return True
 
 def fetch_fred_csv(series_id):
-    """Scarica una serie storica FRED in formato CSV pubblico."""
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            text = resp.read().decode("utf-8")
-        rows = []
-        reader = csv.reader(io.StringIO(text))
-        next(reader, None)  # header
-        for r in reader:
-            if len(r) >= 2 and r[1] not in ("", "."):
-                try:
-                    rows.append((r[0], float(r[1])))
-                except ValueError:
-                    pass
-        if not rows:
-            return None
-        s = pd.Series([v for _, v in rows], index=pd.to_datetime([d for d, _ in rows]))
-        return s.sort_index()
-    except Exception:
-        return None
+    """Scarica una serie storica FRED in formato CSV pubblico con log diagnostico."""
+    urls = [
+        f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}",
+        f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&vintage_date=9999-12-31",
+    ]
+    for url in urls:
+        try:
+            req = urllib.request.Request(
+                url,
+                headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                    "Accept": "text/csv,text/plain,*/*",
+                },
+            )
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                text = resp.read().decode("utf-8", errors="replace")
+            rows = []
+            reader = csv.reader(io.StringIO(text))
+            header = next(reader, None)
+            if not header or len(header) < 2:
+                print(f"[FRED WARN] {series_id}: intestazione CSV non valida da {url}")
+                continue
+            for r in reader:
+                if len(r) >= 2 and r[0] not in ("", "observation_date", "DATE") and r[1] not in ("", "."):
+                    try:
+                        rows.append((r[0], float(r[1])))
+                    except ValueError:
+                        pass
+            if not rows:
+                print(f"[FRED WARN] {series_id}: nessuna riga numerica valida da {url}")
+                continue
+            s = pd.Series([v for _, v in rows], index=pd.to_datetime([d for d, _ in rows]))
+            return s.sort_index()
+        except Exception as e:
+            print(f"[FRED ERR] {series_id} ({url}): {type(e).__name__}: {e}")
+    return None
 
 def compute_metrics(series, name, source, decimals=2):
     """Calcola metriche standard da una pandas Series di chiusure."""

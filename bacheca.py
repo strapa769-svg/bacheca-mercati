@@ -15,45 +15,33 @@ import yfinance as yf
 # ==========================================
 OUTPUT_HTML = "docs/bacheca.html"
 WEEKLY_FILE = "data/weekly_snapshot.json"
-STALE_DAYS_THRESHOLD = 4  # Evidenzia se l'ultimo dato ha più di N giorni di calendario
+STALE_DAYS_DAILY = 4      # Soglia per dati giornalieri
+STALE_DAYS_MONTHLY = 75   # Soglia per serie mensili FRED (circa 2.5 mesi)
 
 INDICI = [
-    ("S&P 500", "^GSPC", "Yahoo Finance"),
-    ("Nasdaq 100", "^NDX", "Yahoo Finance"),
-    ("Dow Jones", "^DJI", "Yahoo Finance"),
-    ("Russell 2000", "^RUT", "Yahoo Finance"),
-    ("SOXX (Semiconduttori)", "SOXX", "Yahoo Finance"),
-    ("FTSE MIB", "FTSEMIB.MI", "Yahoo Finance"),
-    ("DAX", "^GDAXI", "Yahoo Finance"),
-    ("Euro Stoxx 50", "^STOXX50E", "Yahoo Finance"),
-    ("VIX", "^VIX", "Yahoo Finance"),
+    ("S&P 500", "^GSPC", "Yahoo Finance", 252),
+    ("Nasdaq 100", "^NDX", "Yahoo Finance", 252),
+    ("Dow Jones", "^DJI", "Yahoo Finance", 252),
+    ("Russell 2000", "^RUT", "Yahoo Finance", 252),
+    ("SOXX (Semiconduttori)", "SOXX", "Yahoo Finance", 252),
+    ("FTSE MIB", "FTSEMIB.MI", "Yahoo Finance", 252),
+    ("DAX", "^GDAXI", "Yahoo Finance", 252),
+    ("Euro Stoxx 50", "^STOXX50E", "Yahoo Finance", 252),
 ]
 
-VALUTE_E_TASSI_YF = [
-    ("DXY (Dollar Index)", "DX-Y.NYB", "Yahoo Finance"),
-    ("EUR/USD", "EURUSD=X", "Yahoo Finance"),
-    ("USD/JPY", "USDJPY=X", "Yahoo Finance"),
-    ("Treasury 10Y (%)", "^TNX", "Yahoo Finance"),
-    ("Treasury 30Y (%)", "^TYX", "Yahoo Finance"),
-]
-
-# Serie FRED pubbliche CSV (nessuna API key richiesta)
-FRED_SERIES = [
-    ("Treasury 2Y (%)", "DGS2", "FRED"),
-    ("Treasury 10Y (%)", "DGS10", "FRED"),
-    ("Treasury 30Y (%)", "DGS30", "FRED"),
-    ("Tasso Reale 10Y TIPS (%)", "DFII10", "FRED"),
-    ("Bund 10Y (%)", "IRLTLT01DEM156N", "FRED (mensile)"),
-    ("BTP 10Y (%)", "IRLTLT01ITM156N", "FRED (mensile)"),
+VALUTE_YF = [
+    ("DXY (Dollar Index)", "DX-Y.NYB", "Yahoo Finance", 2, 252),
+    ("EUR/USD", "EURUSD=X", "Yahoo Finance", 4, 365),
+    ("USD/JPY", "USDJPY=X", "Yahoo Finance", 2, 365),
 ]
 
 COMMODITIES_CRYPTO = [
-    ("Oro (Future)", "GC=F", "Yahoo Finance"),
-    ("Argento (Future)", "SI=F", "Yahoo Finance"),
-    ("Rame (Future)", "HG=F", "Yahoo Finance"),
-    ("WTI Petrolio", "CL=F", "Yahoo Finance"),
-    ("Brent Petrolio", "BZ=F", "Yahoo Finance"),
-    ("Bitcoin (USD)", "BTC-USD", "Yahoo Finance"),
+    ("Oro (Future)", "GC=F", "Yahoo Finance", 2, 252),
+    ("Argento (Future)", "SI=F", "Yahoo Finance", 2, 252),
+    ("Rame (Future)", "HG=F", "Yahoo Finance", 2, 252),
+    ("WTI Petrolio", "CL=F", "Yahoo Finance", 2, 252),
+    ("Brent Petrolio", "BZ=F", "Yahoo Finance", 2, 252),
+    ("Bitcoin (USD)", "BTC-USD", "Yahoo Finance", 2, 365),
 ]
 
 SETTORI = [
@@ -86,14 +74,14 @@ RAPPORTI_DEF = [
 ]
 
 # ==========================================
-# UTILITY DI FORMATTAZIONE
+# UTILITY
 # ==========================================
 def fmt(val, dec=2):
     if val is None or (isinstance(val, float) and (math.isnan(val) or math.isinf(val))):
         return "n.d."
     return f"{float(val):.{dec}f}"
 
-def is_stale(date_str, today_date, max_days=STALE_DAYS_THRESHOLD):
+def is_stale(date_str, today_date, max_days=STALE_DAYS_DAILY):
     if not date_str or date_str == "n.d.":
         return True
     try:
@@ -140,8 +128,8 @@ def fetch_fred_csv(series_id):
             print(f"[FRED ERR] {series_id} ({url}): {type(e).__name__}: {e}")
     return None
 
-def compute_metrics(series, name, source, decimals=2):
-    """Calcola metriche standard da una pandas Series di chiusure."""
+def compute_metrics(series, name, source, decimals=2, dd_window=252):
+    """Metriche percentuali standard per prezzi, indici, valute, crypto e rapporti."""
     if series is None or series.dropna().empty:
         return {
             "name": name, "source": source, "date": "n.d.",
@@ -166,7 +154,7 @@ def compute_metrics(series, name, source, decimals=2):
     dist50 = ((last_val / sma50) - 1.0) * 100.0 if sma50 else None
     dist200 = ((last_val / sma200) - 1.0) * 100.0 if sma200 else None
 
-    max_1y = float(s.tail(252).max()) if len(s) >= 1 else None
+    max_1y = float(s.tail(dd_window).max()) if len(s) >= 1 else None
     dd = ((last_val / max_1y) - 1.0) * 100.0 if max_1y else None
 
     return {
@@ -184,14 +172,76 @@ def compute_metrics(series, name, source, decimals=2):
         "dd": fmt(dd, 2),
     }
 
-def compute_ratio_metrics(s_num, s_den, name, source="Yahoo Finance", decimals=4):
+def compute_yield_metrics(series, name, source, decimals=2, scale_to_bps=100.0):
+    """Metriche in punti base (pb) per rendimenti e spread giornalieri."""
+    if series is None or series.dropna().empty:
+        return {
+            "name": name, "source": source, "date": "n.d.",
+            "val": "n.d.", "prev_val": "n.d.", "prev_date": "n.d.",
+            "d1_pb": "n.d.", "d5_pb": "n.d.", "d20_pb": "n.d."
+        }
+    s = series.dropna().sort_index()
+    last_val = float(s.iloc[-1])
+    last_date = s.index[-1].strftime("%Y-%m-%d")
+    prev_val = float(s.iloc[-2]) if len(s) >= 2 else None
+    prev_date = s.index[-2].strftime("%Y-%m-%d") if len(s) >= 2 else "n.d."
+
+    def diff_pb(n):
+        if len(s) > n:
+            return (last_val - float(s.iloc[-(n + 1)])) * scale_to_bps
+        return None
+
+    return {
+        "name": name,
+        "source": source,
+        "date": last_date,
+        "val": fmt(last_val, decimals),
+        "prev_val": fmt(prev_val, decimals),
+        "prev_date": prev_date,
+        "d1_pb": fmt(diff_pb(1), 1),
+        "d5_pb": fmt(diff_pb(5), 1),
+        "d20_pb": fmt(diff_pb(20), 1),
+    }
+
+def compute_monthly_yield_metrics(series, name, source, decimals=2, scale_to_bps=100.0):
+    """Metriche in punti base su serie mensili (1M, 3M, 12M)."""
+    if series is None or series.dropna().empty:
+        return {
+            "name": name, "source": source, "date": "n.d.",
+            "val": "n.d.", "prev_val": "n.d.", "prev_date": "n.d.",
+            "m1_pb": "n.d.", "m3_pb": "n.d.", "m12_pb": "n.d."
+        }
+    s = series.dropna().sort_index()
+    last_val = float(s.iloc[-1])
+    last_date = s.index[-1].strftime("%Y-%m-%d")
+    prev_val = float(s.iloc[-2]) if len(s) >= 2 else None
+    prev_date = s.index[-2].strftime("%Y-%m-%d") if len(s) >= 2 else "n.d."
+
+    def diff_pb(n):
+        if len(s) > n:
+            return (last_val - float(s.iloc[-(n + 1)])) * scale_to_bps
+        return None
+
+    return {
+        "name": name,
+        "source": source,
+        "date": last_date,
+        "val": fmt(last_val, decimals),
+        "prev_val": fmt(prev_val, decimals),
+        "prev_date": prev_date,
+        "m1_pb": fmt(diff_pb(1), 1),
+        "m3_pb": fmt(diff_pb(3), 1),
+        "m12_pb": fmt(diff_pb(12), 1),
+    }
+
+def compute_ratio_metrics(s_num, s_den, name, source="Yahoo Finance", decimals=4, dd_window=252):
     if s_num is None or s_den is None:
-        return {"name": name, "source": source, "date": "n.d.", "price": "n.d.", "d1": "n.d.", "d5": "n.d.", "d20": "n.d."}
+        return compute_metrics(None, name, source, decimals, dd_window)
     df = pd.concat([s_num.rename("n"), s_den.rename("d")], axis=1).dropna()
     if df.empty:
-        return {"name": name, "source": source, "date": "n.d.", "price": "n.d.", "d1": "n.d.", "d5": "n.d.", "d20": "n.d."}
+        return compute_metrics(None, name, source, decimals, dd_window)
     r = (df["n"] / df["d"]).dropna()
-    return compute_metrics(r, name, source, decimals=decimals)
+    return compute_metrics(r, name, source, decimals=decimals, dd_window=dd_window)
 
 def download_yf_close(tickers):
     data = yf.download(tickers, period="2y", interval="1d", auto_adjust=False, progress=False)
@@ -199,8 +249,7 @@ def download_yf_close(tickers):
     if isinstance(data.columns, pd.MultiIndex):
         for t in tickers:
             try:
-                s = data["Close"][t].dropna()
-                closes[t] = s
+                closes[t] = data["Close"][t].dropna()
             except Exception:
                 closes[t] = None
     else:
@@ -219,73 +268,91 @@ def main():
     now_it = now_utc.astimezone(pytz.timezone("Europe/Rome"))
     today_date = now_it.date()
 
-    # Raccolta di tutti i ticker Yahoo Finance in un'unica chiamata
+    # Download Yahoo Finance
     all_yf_tickers = sorted(list(set(
-        [t for _, t, _ in INDICI] +
-        [t for _, t, _ in VALUTE_E_TASSI_YF] +
-        [t for _, t, _ in COMMODITIES_CRYPTO] +
+        [t for _, t, _, _ in INDICI] +
+        [t for _, t, _, _, _ in VALUTE_YF] +
+        [t for _, t, _, _, _ in COMMODITIES_CRYPTO] +
         [t for _, t in SETTORI] +
         [num for _, num, _ in RAPPORTI_DEF] +
         [den for _, _, den in RAPPORTI_DEF] +
-        ["SPY", "RSP", "SMH"]
+        ["^VIX", "^TNX", "^TYX", "SPY", "RSP", "SMH"]
     )))
     yf_closes = download_yf_close(all_yf_tickers)
 
-    # 1. INDICI
-    indici_rows = [compute_metrics(yf_closes.get(t), name, src, 2) for name, t, src in INDICI]
+    # 1. INDICI + VIX (separato concettualmente)
+    indici_rows = [compute_metrics(yf_closes.get(t), name, src, 2, dd_w) for name, t, src, dd_w in INDICI]
+    vix_s = yf_closes.get("^VIX")
+    vix_m = compute_metrics(vix_s, "VIX", "Yahoo Finance", 2, 252)
+    vix_val = float(vix_s.dropna().iloc[-1]) if vix_s is not None and not vix_s.dropna().empty else None
+    if vix_val is None:
+        vix_regime = "n.d."
+    elif vix_val < 20:
+        vix_regime = "Sotto 20 (calma)"
+    elif vix_val < 30:
+        vix_regime = "20-30 (tensione)"
+    else:
+        vix_regime = "Sopra 30 (stress)"
 
-    # 2. TASSI E VALUTE
-    tassi_rows = [
-        compute_metrics(yf_closes.get(t), name, src, 4 if "EUR/USD" in name else 2)
-        for name, t, src in VALUTE_E_TASSI_YF
+    # 2. VALUTE
+    valute_rows = [compute_metrics(yf_closes.get(t), name, src, dec, dd_w) for name, t, src, dec, dd_w in VALUTE_YF]
+
+    # 3. TASSI GIORNALIERI (in punti base, zero duplicati)
+    dgs2 = fetch_fred_csv("DGS2")
+    dgs10 = fetch_fred_csv("DGS10")
+    dfii10 = fetch_fred_csv("DFII10")
+
+    tassi_daily_rows = [
+        compute_yield_metrics(dgs2, "Treasury 2Y (%)", "FRED (DGS2)", 2, 100.0),
+        compute_yield_metrics(yf_closes.get("^TNX"), "Treasury 10Y (%)", "Yahoo Finance (^TNX)", 2, 100.0),
+        compute_yield_metrics(yf_closes.get("^TYX"), "Treasury 30Y (%)", "Yahoo Finance (^TYX)", 2, 100.0),
+        compute_yield_metrics(dfii10, "Tasso Reale 10Y TIPS (%)", "FRED (DFII10)", 2, 100.0),
     ]
-
-    fred_map = {}
-    for name, sid, src in FRED_SERIES:
-        s = fetch_fred_csv(sid)
-        fred_map[sid] = s
-        tassi_rows.append(compute_metrics(s, name, src, 2))
-
-    # Pendenza 2-10 (DGS10 - DGS2)
-    if fred_map.get("DGS10") is not None and fred_map.get("DGS2") is not None:
-        df_sp = pd.concat([fred_map["DGS10"].rename("y10"), fred_map["DGS2"].rename("y2")], axis=1).dropna()
+    # Pendenza 2-10 calcolata rigorosamente su date uguali FRED (DGS10 - DGS2)
+    if dgs10 is not None and dgs2 is not None:
+        df_sp = pd.concat([dgs10.rename("y10"), dgs2.rename("y2")], axis=1).dropna()
         s_210 = df_sp["y10"] - df_sp["y2"]
-        tassi_rows.append(compute_metrics(s_210, "Pendenza 2-10 (punti %)", "FRED (DGS10-DGS2)", 2))
+        tassi_daily_rows.append(compute_yield_metrics(s_210, "Pendenza 2-10 (punti %)", "FRED (DGS10-DGS2 pari data)", 2, 100.0))
     else:
-        tassi_rows.append(compute_metrics(None, "Pendenza 2-10 (punti %)", "FRED", 2))
+        tassi_daily_rows.append(compute_yield_metrics(None, "Pendenza 2-10 (punti %)", "FRED", 2, 100.0))
 
-    # Spread BTP-Bund 10Y (in punti base, da serie mensili FRED)
-    if fred_map.get("IRLTLT01ITM156N") is not None and fred_map.get("IRLTLT01DEM156N") is not None:
-        df_bb = pd.concat([fred_map["IRLTLT01ITM156N"].rename("btp"), fred_map["IRLTLT01DEM156N"].rename("bund")], axis=1).dropna()
-        s_spread = (df_bb["btp"] - df_bb["bund"]) * 100.0
-        tassi_rows.append(compute_metrics(s_spread, "Spread BTP-Bund 10Y (bps)", "FRED (mensile)", 1))
+    # 4. DATI MENSILI (blocco separato con colonne 1M / 3M / 12M in pb e soglia 75 gg)
+    bund_m = fetch_fred_csv("IRLTLT01DEM156N")
+    btp_m = fetch_fred_csv("IRLTLT01ITM156N")
+    monthly_rows = [
+        compute_monthly_yield_metrics(bund_m, "Bund 10Y (%)", "FRED mensile", 2, 100.0),
+        compute_monthly_yield_metrics(btp_m, "BTP 10Y (%)", "FRED mensile", 2, 100.0),
+    ]
+    if btp_m is not None and bund_m is not None:
+        df_bb = pd.concat([btp_m.rename("btp"), bund_m.rename("bund")], axis=1).dropna()
+        s_spread = (df_bb["btp"] - df_bb["bund"]) * 100.0  # già in bps
+        monthly_rows.append(compute_monthly_yield_metrics(s_spread, "Spread BTP-Bund 10Y (bps)", "FRED mensile (pari data)", 1, 1.0))
     else:
-        tassi_rows.append(compute_metrics(None, "Spread BTP-Bund 10Y (bps)", "FRED", 1))
+        monthly_rows.append(compute_monthly_yield_metrics(None, "Spread BTP-Bund 10Y (bps)", "FRED mensile", 1, 1.0))
 
-    # 3. MATERIE PRIME E CRYPTO
-    comm_rows = [compute_metrics(yf_closes.get(t), name, src, 2) for name, t, src in COMMODITIES_CRYPTO]
-    comm_rows.append(compute_ratio_metrics(yf_closes.get("GC=F"), yf_closes.get("SI=F"), "Rapporto Oro/Argento", "Yahoo Finance", 2))
+    # 5. MATERIE PRIME E CRYPTO (senza duplicare Oro/Argento)
+    comm_rows = [compute_metrics(yf_closes.get(t), name, src, dec, dd_w) for name, t, src, dec, dd_w in COMMODITIES_CRYPTO]
 
-    # 4. SETTORI + FORZA RELATIVA SU SPY (5 e 20 giorni)
+    # 6. SETTORI + FORZA RELATIVA SU SPY
     spy_s = yf_closes.get("SPY")
     settori_rows = []
     for name, ticker in SETTORI:
         s = yf_closes.get(ticker)
-        m = compute_metrics(s, f"{name} ({ticker})", "Yahoo Finance", 2)
-        rs = compute_ratio_metrics(s, spy_s, f"{ticker}/SPY", "Yahoo Finance", 4)
+        m = compute_metrics(s, f"{name} ({ticker})", "Yahoo Finance", 2, 252)
+        rs = compute_ratio_metrics(s, spy_s, f"{ticker}/SPY", "Yahoo Finance", 4, 252)
         m["rs5"] = rs["d5"]
         m["rs20"] = rs["d20"]
         settori_rows.append(m)
 
-    # 5. RAPPORTI
+    # 7. RAPPORTI (include Oro/Argento una volta sola)
     rapporti_rows = []
     for name, num, den in RAPPORTI_DEF:
         decimals = 4 if any(k in name for k in ("SPY", "XLP", "XLU", "SOXX")) else 2
         rapporti_rows.append(
-            compute_ratio_metrics(yf_closes.get(num), yf_closes.get(den), name, "Yahoo Finance", decimals)
+            compute_ratio_metrics(yf_closes.get(num), yf_closes.get(den), name, "Yahoo Finance", decimals, 252)
         )
 
-    # 6. SALVATAGGIO CHIUSURA SETTIMANALE (ogni venerdì)
+    # 8. SALVATAGGIO CHIUSURA SETTIMANALE (solo venerdì dopo le 22:00 IT)
     weekly_data = {}
     if os.path.exists(WEEKLY_FILE):
         try:
@@ -294,7 +361,7 @@ def main():
         except Exception:
             weekly_data = {}
 
-    if now_it.weekday() == 4:  # 4 = Venerdì
+    if now_it.weekday() == 4 and now_it.hour >= 22:
         key = today_date.isoformat()
         weekly_data[key] = {
             "saved_utc": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
@@ -311,11 +378,11 @@ def main():
     last_weekly = weekly_data[last_weekly_key] if last_weekly_key else None
 
     # Helper HTML
-    def render_table(rows, include_rs=False):
+    def render_price_table(rows, include_rs=False, dd_label="Drawdown 1A (%)"):
         rs_hdr = "<th>RS vs SPY 5g (%)</th><th>RS vs SPY 20g (%)</th>" if include_rs else ""
         trs = []
         for r in rows:
-            stale_cls = ' class="stale"' if is_stale(r["date"], today_date) else ""
+            stale_cls = ' class="stale"' if is_stale(r["date"], today_date, STALE_DAYS_DAILY) else ""
             rs_cols = f"<td>{r.get('rs5','n.d.')}</td><td>{r.get('rs20','n.d.')}</td>" if include_rs else ""
             trs.append(f"""
             <tr{stale_cls}>
@@ -347,7 +414,7 @@ def main():
                     <th>20g (%)</th>
                     <th>Dist. SMA50 (%)</th>
                     <th>Dist. SMA200 (%)</th>
-                    <th>Drawdown 1A (%)</th>
+                    <th>{dd_label}</th>
                     {rs_hdr}
                     <th>Ultimo Dato</th>
                     <th class="left">Fonte</th>
@@ -357,6 +424,113 @@ def main():
         </table>
         </div>"""
 
+    def render_yield_table(rows):
+        trs = []
+        for r in rows:
+            stale_cls = ' class="stale"' if is_stale(r["date"], today_date, STALE_DAYS_DAILY) else ""
+            trs.append(f"""
+            <tr{stale_cls}>
+                <td class="left">{r['name']}</td>
+                <td>{r['val']}</td>
+                <td>{r['prev_val']}</td>
+                <td>{r['prev_date']}</td>
+                <td>{r['d1_pb']}</td>
+                <td>{r['d5_pb']}</td>
+                <td>{r['d20_pb']}</td>
+                <td>{r['date']}</td>
+                <td class="left">{r['source']}</td>
+            </tr>""")
+        return f"""
+        <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th class="left">Strumento</th>
+                    <th>Valore</th>
+                    <th>Prec.</th>
+                    <th>Data Prec.</th>
+                    <th>1g (pb)</th>
+                    <th>5g (pb)</th>
+                    <th>20g (pb)</th>
+                    <th>Ultimo Dato</th>
+                    <th class="left">Fonte</th>
+                </tr>
+            </thead>
+            <tbody>{''.join(trs)}</tbody>
+        </table>
+        </div>"""
+
+    def render_monthly_table(rows):
+        trs = []
+        for r in rows:
+            stale_cls = ' class="stale"' if is_stale(r["date"], today_date, STALE_DAYS_MONTHLY) else ""
+            trs.append(f"""
+            <tr{stale_cls}>
+                <td class="left">{r['name']}</td>
+                <td>{r['val']}</td>
+                <td>{r['prev_val']}</td>
+                <td>{r['prev_date']}</td>
+                <td>{r['m1_pb']}</td>
+                <td>{r['m3_pb']}</td>
+                <td>{r['m12_pb']}</td>
+                <td>{r['date']}</td>
+                <td class="left">{r['source']}</td>
+            </tr>""")
+        return f"""
+        <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th class="left">Strumento</th>
+                    <th>Valore</th>
+                    <th>Mese Prec.</th>
+                    <th>Data Prec.</th>
+                    <th>1M (pb)</th>
+                    <th>3M (pb)</th>
+                    <th>12M (pb)</th>
+                    <th>Ultimo Dato</th>
+                    <th class="left">Fonte</th>
+                </tr>
+            </thead>
+            <tbody>{''.join(trs)}</tbody>
+        </table>
+        </div>"""
+
+    vix_stale = ' class="stale"' if is_stale(vix_m["date"], today_date, STALE_DAYS_DAILY) else ""
+    vix_table = f"""
+    <div class="table-wrap" style="margin-top: 12px;">
+    <table>
+        <thead>
+            <tr>
+                <th class="left">Volatilità</th>
+                <th>Livello</th>
+                <th>Chius. Prec.</th>
+                <th>Data Prec.</th>
+                <th>1g (%)</th>
+                <th>5g (%)</th>
+                <th>20g (%)</th>
+                <th class="left">Soglie 20 / 30</th>
+                <th>Ultimo Dato</th>
+                <th class="left">Fonte</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr{vix_stale}>
+                <td class="left">VIX</td>
+                <td>{vix_m['price']}</td>
+                <td>{vix_m['prev_close']}</td>
+                <td>{vix_m['prev_date']}</td>
+                <td>{vix_m['d1']}</td>
+                <td>{vix_m['d5']}</td>
+                <td>{vix_m['d20']}</td>
+                <td class="left">{vix_regime}</td>
+                <td>{vix_m['date']}</td>
+                <td class="left">Yahoo Finance</td>
+            </tr>
+        </tbody>
+    </table>
+    </div>"""
+
     if last_weekly:
         weekly_html = f"""
         <div class="card">
@@ -364,7 +538,7 @@ def main():
             S&amp;P 500: {last_weekly['sp500']} | Nasdaq 100: {last_weekly['nasdaq100']} | FTSE MIB: {last_weekly['ftsemib']} | Oro: {last_weekly['oro']} | BTC: {last_weekly['btc']}
         </div>"""
     else:
-        weekly_html = '<div class="card">Nessuna chiusura settimanale salvata finora (il salvataggio automatico avviene ogni venerdì).</div>'
+        weekly_html = '<div class="card">Nessuna chiusura settimanale salvata finora (il salvataggio automatico avviene solo il venerdì dopo le 22:00 IT).</div>'
 
     html = f"""<!DOCTYPE html>
 <html lang="it">
@@ -392,36 +566,44 @@ def main():
   <div class="meta">
     Aggiornamento (IT): <strong>{now_it.strftime('%Y-%m-%d %H:%M:%S %Z')}</strong> &nbsp;|&nbsp;
     UTC: <strong>{now_utc.strftime('%Y-%m-%d %H:%M:%S UTC')}</strong> &nbsp;|&nbsp;
-    Base calcolo: chiusura giornaliera disponibile al {today_date.isoformat()}
+    Date di riferimento: vedi colonna <strong>Ultimo Dato</strong> di ogni riga (orari USA/EU/FX non sincronizzati)
   </div>
 
   {weekly_html}
 
-  <h2>Indici</h2>
-  {render_table(indici_rows)}
+  <h2>Indici e Volatilità</h2>
+  {render_price_table(indici_rows)}
+  {vix_table}
 
-  <h2>Tassi e Valute</h2>
-  {render_table(tassi_rows)}
+  <h2>Valute</h2>
+  {render_price_table(valute_rows, dd_label="Drawdown 1A (365g FX)")}
+
+  <h2>Tassi USA Giornalieri (variazioni in punti base)</h2>
+  {render_yield_table(tassi_daily_rows)}
+
+  <h2>Dati mensili (Bund, BTP e Spread — variazioni in pb)</h2>
+  {render_monthly_table(monthly_rows)}
 
   <h2>Materie Prime e Crypto</h2>
-  {render_table(comm_rows)}
+  {render_price_table(comm_rows, dd_label="Drawdown 1A (252/365g)")}
 
   <h2>Settori (11 ETF SPDR — Forza Relativa su benchmark SPY)</h2>
-  {render_table(settori_rows, include_rs=True)}
+  {render_price_table(settori_rows, include_rs=True)}
 
   <h2>Rapporti</h2>
-  {render_table(rapporti_rows)}
+  {render_price_table(rapporti_rows)}
 
   <div class="defs">
     <h2>Definizioni e Metodologia</h2>
     <ul>
-      <li><strong>Base di calcolo di "ieri" (Chius. Prec.):</strong> penultima chiusura giornaliera valida disponibile nella serie della fonte alla data di esecuzione.</li>
-      <li><strong>Finestra delle variazioni:</strong> 1g, 5g e 20g indicano la variazione percentuale rispetto a 1, 5 e 20 sedute/osservazioni precedenti (non giorni di calendario).</li>
-      <li><strong>Media mobile a 50 e 200 giorni:</strong> media aritmetica semplice (SMA) calcolata sulle ultime 50 e 200 chiusure valide; la distanza indica <code>(Prezzo / SMA - 1) * 100</code>.</li>
-      <li><strong>Drawdown 1A:</strong> distanza percentuale dal massimo delle ultime 252 sedute disponibili (<code>(Prezzo / Max252 - 1) * 100</code>).</li>
-      <li><strong>Forza Relativa (RS vs SPY):</strong> variazione percentuale a 5 e 20 sedute del rapporto <code>Prezzo Settore / Prezzo SPY</code> (benchmark: <code>SPY</code>). Un valore positivo indica sovraperformance rispetto a SPY nella finestra dichiarata.</li>
-      <li><strong>Formattazione numerica:</strong> punto decimale standard e nessun simbolo dentro le celle; dove un dato manca o la fonte non risponde compare <code>n.d.</code>.</li>
-      <li><strong>Evidenziazione dati vecchi:</strong> le righe con data dell'ultimo dato più vecchia di {STALE_DAYS_THRESHOLD} giorni di calendario rispetto alla data odierna sono evidenziate in ambra con etichetta <code>[DATO VECCHIO]</code>. Le serie FRED di BTP/Bund 10Y sono pubblicate con cadenza mensile.</li>
+      <li><strong>Date eterogenee:</strong> gli indici USA riflettono l'ultima chiusura di New York, mentre FTSE MIB, DAX, cambi e future possono riportare rilevazioni intraday del giorno successivo; fa fede la colonna <em>Ultimo Dato</em> di ogni singola riga.</li>
+      <li><strong>Chiusura settimanale:</strong> viene registrata in <code>data/weekly_snapshot.json</code> solo quando lo script viene eseguito di venerdì dopo le 22:00 IT, per includere la chiusura effettiva della settimana USA.</li>
+      <li><strong>Rendimenti e spread:</strong> espressi in punti base (pb) per le variazioni (1g, 5g, 20g sulle serie giornaliere; 1M, 3M, 12M sulle serie mensili). La pendenza 2-10 usa esclusivamente date uguali di FRED (<code>DGS10 - DGS2</code>); lo spread BTP-Bund mensile allinea le osservazioni pari data di FRED (media mensile, non dato di mercato spot).</li>
+      <li><strong>Drawdown 1A e medie:</strong> 252 sedute per azioni/indici/materie prime; 365 osservazioni per Bitcoin e cambi (che non hanno calendario di sedute borsistiche). Le medie a 50 e 200 periodi sono medie aritmetiche semplici sulle chiusure disponibili.</li>
+      <li><strong>EUR/USD su Yahoo Finance:</strong> la candela giornaliera FX segue il cambio data di Londra (00:00 GMT/BST), quindi il valore di chiusura può discostarsi da rilevazioni serali (es. 22:35 IT) di altri report.</li>
+      <li><strong>Evidenziazione dati vecchi:</strong> soglia di {STALE_DAYS_DAILY} giorni per le serie giornaliere e di {STALE_DAYS_MONTHLY} giorni per la tabella <em>Dati mensili</em> (in cui Bund e BTP vengono pubblicati con ritardo fisiologico di circa 1 mese).</li>
+      <li><strong>Forza Relativa (RS vs SPY):</strong> variazione percentuale a 5 e 20 sedute del rapporto <code>Prezzo Settore / Prezzo SPY</code> (benchmark: <code>SPY</code>).</li>
+      <li><strong>Formattazione numerica:</strong> punto decimale standard e nessun simbolo dentro le celle; dove un dato manca compare <code>n.d.</code>.</li>
     </ul>
   </div>
 </body>

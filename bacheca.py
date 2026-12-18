@@ -73,10 +73,16 @@ SETTORI = [
 RAPPORTI_DEF = [
     ("S&P 500 / Oro", "^GSPC", "GC=F"),
     ("S&P 500 / Bitcoin", "^GSPC", "BTC-USD"),
-    ("RSP / SPY", "RSP", "SPY"),
-    ("XLY / XLP", "XLY", "XLP"),
-    ("SOXX / SPY", "SOXX", "SPY"),
     ("Oro / Argento", "GC=F", "SI=F"),
+    ("XLY / XLP", "XLY", "XLP"),
+    ("SMH / SOXX", "SMH", "SOXX"),
+    ("RSP / SPY", "RSP", "SPY"),
+    ("XLE / SPY", "XLE", "SPY"),
+    ("SOXX / SPY", "SOXX", "SPY"),
+    ("SMH / SPY", "SMH", "SPY"),
+    ("XLF / XLU", "XLF", "XLU"),
+    ("XLI / XLU", "XLI", "XLU"),
+    ("XLK / XLU", "XLK", "XLU"),
 ]
 
 # ==========================================

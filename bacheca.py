@@ -211,7 +211,9 @@ def main():
         [t for _, t, _ in VALUTE_E_TASSI_YF] +
         [t for _, t, _ in COMMODITIES_CRYPTO] +
         [t for _, t in SETTORI] +
-        ["SPY", "RSP"]
+        [num for _, num, _ in RAPPORTI_DEF] +
+        [den for _, _, den in RAPPORTI_DEF] +
+        ["SPY", "RSP", "SMH"]
     )))
     yf_closes = download_yf_close(all_yf_tickers)
 
@@ -263,7 +265,7 @@ def main():
     # 5. RAPPORTI
     rapporti_rows = []
     for name, num, den in RAPPORTI_DEF:
-        dec = 4 if "SPY" in name or "XLP" in name else 2
+        decimals = 4 if "SPY" in name or "XLP" in name or "XLU" in name or "SOXX" in name else 2
         rapporti_rows.append(compute_ratio_metrics(yf_closes.get(num), yf_closes.get(den), name, "Yahoo Finance", dec))
 
     # 6. SALVATAGGIO CHIUSURA SETTIMANALE (ogni venerdì)

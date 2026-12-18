@@ -1,0 +1,36 @@
+name: Aggiorna Bacheca Mercati
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 22 * * 5"   # Ogni venerdì alle 22:00 UTC
+
+permissions:
+  contents: write
+
+jobs:
+  build-bacheca:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica codice
+        uses: actions/checkout@v4
+
+      - name: Imposta Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installa librerie
+        run: pip install yfinance pytz pandas
+
+      - name: Genera Bacheca HTML
+        run: python bacheca.py
+
+      - name: Pubblica pagina e snapshot settimanale
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add docs/bacheca.html data/weekly_snapshot.json
+          git diff --staged --quiet || git commit -m "Aggiorna bacheca mercati"
+          git pull --rebase -X ours
+          git push

@@ -3,7 +3,7 @@ name: Aggiorna Bacheca Mercati
 on:
   workflow_dispatch:
   schedule:
-    - cron: '30 9,11,14,16,18,19,20,21 * * 1-5'
+    - cron: '30 8,9,11,14,16,18,19,20,21 * * 1-5'
     - cron: "0 22 * * 5"   # Ogni venerdì alle 22:00 UTC
 
 permissions:

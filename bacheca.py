@@ -472,7 +472,7 @@ function generaTesto() {{
       el = el.nextElementSibling;
     }}
   }});
-  return righe.join('\n');
+  return righe.join(chr(10));
 }}
 
 function nomeFileTxt() {{

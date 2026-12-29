@@ -413,7 +413,10 @@ def main():
     html = f"""<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Bacheca Mercati Personale</title>
 <style>
   body{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;margin:16px;background:#0f172a;color:#e2e8f0}}
-  h1,h2{{color:#f8fafc;margin-top:24px}}.meta{{color:#94a3b8;font-size:0.9rem;margin-bottom:16px}}
+  h1,h2{{color:#f8fafc;margin-top:24px}}.meta{{color:#94a3b8;font-size:0.9rem;margin-bottom:12px}}
+  .controls{{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}}
+  button{{font:inherit;font-size:0.88rem;padding:6px 14px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;border-radius:6px;cursor:pointer}}
+  button:hover{{background:#334155}}
   .card{{background:#1e293b;border:1px solid #334155;padding:12px;border-radius:8px;margin-bottom:16px;font-size:0.9rem}}
   .table-wrap{{overflow-x:auto;border:1px solid #334155;border-radius:8px}}
   table{{width:100%;border-collapse:collapse;font-size:0.85rem;background:#1e293b}}
@@ -424,6 +427,10 @@ def main():
 </style></head><body>
   <h1>Bacheca Mercati Personale</h1>
   <div class="meta">Aggiornamento (IT): <strong>{now_it.strftime('%Y-%m-%d %H:%M:%S %Z')}</strong> | UTC: <strong>{now_utc.strftime('%Y-%m-%d %H:%M:%S UTC')}</strong> | Date di riferimento: vedi colonna <strong>Ultimo Dato</strong> di ogni riga</div>
+  <div class="controls">
+    <button id="copiaTxt" type="button">Copia testo</button>
+    <button id="salvaTxt" type="button">Salva .txt</button>
+  </div>
   {weekly_html}
   <h2>Indici e Volatilità</h2>{render_price_table(indici_rows)}{vix_table}
   <h2>Valute</h2>{render_price_table(valute_rows, dd_label="Drawdown 1A (365g FX)")}
@@ -438,6 +445,76 @@ def main():
     <li><strong>Tassi giornalieri:</strong> Treasury 2Y, TIPS 10Y e pendenza 2-10 da FRED (date allineate); Treasury 10Y e 30Y da Yahoo Finance (<code>^TNX</code>, <code>^TYX</code>); variazioni in punti base (pb).</li>
     <li><strong>Soglia dati vecchi:</strong> {STALE_DAYS_DAILY} giorni per le serie giornaliere.</li>
   </ul></div>
+<script>
+function generaTesto() {{
+  const righe = [];
+  const h1 = document.querySelector('h1');
+  if (h1) righe.push(h1.innerText.trim());
+  const meta = document.querySelector('.meta');
+  if (meta) righe.push(meta.innerText.trim());
+  const card = document.querySelector('.card');
+  if (card) righe.push('', card.innerText.trim());
+
+  document.querySelectorAll('body > h2').forEach(h2 => {{
+    righe.push('', `[${{h2.innerText.trim()}}]`);
+    let el = h2.nextElementSibling;
+    while (el && el.tagName !== 'H2' && !el.classList.contains('defs')) {{
+      const tbl = el.querySelector('table');
+      if (tbl) {{
+        const headers = [...tbl.querySelectorAll('thead th')].map(th => th.innerText.trim());
+        if (headers.length) righe.push(headers.join(' | '));
+        tbl.querySelectorAll('tbody tr').forEach(tr => {{
+          const cols = [...tr.querySelectorAll('td')].map(td => td.innerText.trim());
+          if (cols.length) righe.push(cols.join(' | '));
+        }});
+        righe.push('');
+      }}
+      el = el.nextElementSibling;
+    }}
+  }});
+  return righe.join('\n');
+}}
+
+function nomeFileTxt() {{
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `bacheca-mercati-${{d.getFullYear()}}-${{p(d.getMonth() + 1)}}-${{p(d.getDate())}}_${{p(d.getHours())}}-${{p(d.getMinutes())}}.txt`;
+}}
+
+document.getElementById('copiaTxt').onclick = async (e) => {{
+  const txt = generaTesto();
+  if (!txt) return;
+  const b = e.target;
+  try {{
+    await navigator.clipboard.writeText(txt);
+  }} catch {{
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.append(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }}
+  b.textContent = 'Copiato!';
+  setTimeout(() => b.textContent = 'Copia testo', 1800);
+}};
+
+document.getElementById('salvaTxt').onclick = (e) => {{
+  const txt = generaTesto();
+  if (!txt) return;
+  const blob = new Blob([txt], {{ type: 'text/plain;charset=utf-8' }});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nomeFileTxt();
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const b = e.target;
+  b.textContent = 'Salvato!';
+  setTimeout(() => b.textContent = 'Salva .txt', 1800);
+}};
+</script>
 </body></html>"""
 
     with open(OUTPUT_HTML, "w", encoding="utf-8") as f:
